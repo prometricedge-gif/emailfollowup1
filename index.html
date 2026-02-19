@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branch Follow-up Tracker - Team Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --info: #0891b2;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .alert-badge {
+            background: var(--danger);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+            cursor: pointer;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #e2e8f0;
+            padding: 8px 20px;
+            border-radius: 40px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .connection-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .connected {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-content h3 {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-content p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .users-section {
+            background: white;
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sync-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .sync-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: white;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .filters-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .filters-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-excel {
+            background: #217346;
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .table-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            margin-bottom: 25px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-title h2 {
+            color: var(--dark);
+            font-size: 1.3rem;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 2000px;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 15px 10px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Alert row for pending > 5 days */
+        tr.alert-row {
+            background-color: #fee2e2 !important;
+            border-left: 4px solid var(--danger);
+        }
+
+        tr.alert-row:hover {
+            background-color: #fecaca !important;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-critical {
+            background: var(--danger);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        .badge-admin {
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin: 2px;
+            transition: all 0.2s;
+        }
+
+        .action-edit {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: var(--dark);
+        }
+
+        .close-modal {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .alert-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            padding: 15px;
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item strong {
+            color: var(--danger);
+            font-size: 1.1rem;
+        }
+
+        .alert-details {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .alert-days {
+            background: var(--danger);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .user-management {
+            margin-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .user-info-small {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1001;
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.danger {
+            border-left-color: var(--danger);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with User Info -->
+        <div class="header">
+            <div class="header-left">
+                <h1>📋 Branch Follow-up Tracker</h1>
+                <p>Connected to Airtable - Shared Database</p>
+            </div>
+            <div>
+                <span id="connectionStatus" class="connection-status disconnected">🔴 Disconnected</span>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">KM</div>
+                <div>
+                    <strong id="userName">Kavita</strong>
+                    <div style="font-size: 0.85rem; color: var(--gray);">
+                        <span class="sync-dot" style="display: inline-block;"></span> 
+                        <span id="userEmail">kavitamallick@rathi.com</span>
+                        <span id="userRole" style="margin-left: 5px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.7rem;">Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Online Users Section -->
+        <div class="users-section">
+            <div class="section-header">
+                <h3>👥 Team Members <span id="onlineCount" style="font-size: 0.9rem; color: var(--gray);">(0 online)</span></h3>
+                <div class="sync-info">
+                    <span class="sync-dot"></span>
+                    <span>Last sync: <span id="lastSync">Just now</span></span>
+                    <button class="btn btn-primary" onclick="syncNow()" style="padding: 5px 15px;">🔄 Sync</button>
+                    <span id="pendingAlert" class="alert-badge" onclick="showPendingAlerts()" style="display: none;">⚠️ 0 pending >5 days</span>
+                    <span id="adminControls" style="display: none;">
+                        <button class="btn btn-warning" onclick="showUserManagement()" style="padding: 5px 15px;">👥 Manage Users</button>
+                    </span>
+                </div>
+            </div>
+            <div id="userList" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #dbeafe; color: var(--primary);">📧</div>
+                <div class="stat-content">
+                    <h3 id="totalEmails">0</h3>
+                    <p>Total Email Issues</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fef3c7; color: var(--warning);">📞</div>
+                <div class="stat-content">
+                    <h3 id="totalCalls">0</h3>
+                    <p>Total Call Issues</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fee2e2; color: var(--danger);">⏳</div>
+                <div class="stat-content">
+                    <h3 id="pendingIssues">0</h3>
+                    <p>Pending Issues</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #dcfce7; color: var(--success);">✅</div>
+                <div class="stat-content">
+                    <h3 id="resolvedIssues">0</h3>
+                    <p>Resolved</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #e2e8f0; color: var(--gray);">📊</div>
+                <div class="stat-content">
+                    <h3 id="avgDays">0</h3>
+                    <p>Avg Resolution Days</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fee2e2; color: var(--danger);">⚠️</div>
+                <div class="stat-content">
+                    <h3 id="criticalCount">0</h3>
+                    <p>Critical (5+ days)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Controls -->
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="connectToAirtable()" id="connectBtn">🔌 Connect to Airtable</button>
+            <button class="btn btn-success" onclick="loadFromAirtable()" id="loadBtn" disabled>📥 Load Data</button>
+            <button class="btn btn-primary" onclick="saveToAirtable()" id="saveBtn" disabled>📤 Save Changes</button>
+            <button class="btn btn-excel" onclick="exportToExcel()">📊 Export to Excel</button>
+            <button class="btn btn-danger" onclick="showPendingAlerts()" id="criticalBtn" style="display: none;">⚠️ View Critical Items</button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading">⏳ Loading data from Airtable...</div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('email')">📧 Email Follow-ups</button>
+            <button class="tab" onclick="showTab('call')">📞 Call Follow-ups</button>
+            <button class="tab" onclick="showTab('all')">📊 All Issues</button>
+        </div>
+
+        <!-- Email Tab -->
+        <div class="tab-content active" id="emailTab">
+            <div class="filters-section">
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>🔍 Search</label>
+                        <input type="text" id="emailSearch" placeholder="Email, Client, Branch..." onkeyup="filterEmailTable()">
+                    </div>
+                    <div class="filter-group">
+                        <label>📊 Status</label>
+                        <select id="emailStatusFilter" onchange="filterEmailTable()">
+                            <option value="all">All Status</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>⚠️ Critical</label>
+                        <select id="emailCriticalFilter" onchange="filterEmailTable()">
+                            <option value="all">All</option>
+                            <option value="critical">5+ Days Pending</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="addEmailRecord()">➕ New Email</button>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <h2>📧 Email Follow-ups</h2>
+                    <span id="emailCount">0 records</span>
+                </div>
+                <div class="table-container">
+                    <table id="emailTable">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Email Received From</th>
+                                <th>Client Code</th>
+                                <th>Description</th>
+                                <th>Received By</th>
+                                <th>Received Date</th>
+                                <th>Forwarded By</th>
+                                <th>Email Sent To</th>
+                                <th>Follow-up Email</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Pending From</th>
+                                <th>Resolution Date</th>
+                                <th>Remarks</th>
+                                <th>Updated By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emailTableBody">
+                            <tr><td colspan="16" style="text-align: center;">Connect to Airtable to load data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call Tab -->
+        <div class="tab-content" id="callTab">
+            <div class="filters-section">
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>🔍 Search</label>
+                        <input type="text" id="callSearch" placeholder="Client, Description..." onkeyup="filterCallTable()">
+                    </div>
+                    <div class="filter-group">
+                        <label>📊 Status</label>
+                        <select id="callStatusFilter" onchange="filterCallTable()">
+                            <option value="all">All Status</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>⚠️ Critical</label>
+                        <select id="callCriticalFilter" onchange="filterCallTable()">
+                            <option value="all">All</option>
+                            <option value="critical">5+ Days Pending</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="addCallRecord()">➕ New Call</button>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <h2>📞 Call Follow-ups</h2>
+                    <span id="callCount">0 records</span>
+                </div>
+                <div class="table-container">
+                    <table id="callTable">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Call Received From</th>
+                                <th>Description</th>
+                                <th>Received By</th>
+                                <th>Received Date</th>
+                                <th>Sent Email To</th>
+                                <th>Follow-up Email</th>
+                                <th>Today</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Updated By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="callTableBody">
+                            <tr><td colspan="13" style="text-align: center;">Connect to Airtable to load data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Issues Tab -->
+        <div class="tab-content" id="allTab">
+            <div class="filters-section">
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>🔍 Search All</label>
+                        <input type="text" id="allSearch" placeholder="Search all fields..." onkeyup="filterAllTable()">
+                    </div>
+                    <div class="filter-group">
+                        <label>📊 Type</label>
+                        <select id="allTypeFilter" onchange="filterAllTable()">
+                            <option value="all">All Types</option>
+                            <option value="Email">Email</option>
+                            <option value="Call">Call</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>⚠️ Critical</label>
+                        <select id="allCriticalFilter" onchange="filterAllTable()">
+                            <option value="all">All</option>
+                            <option value="critical">5+ Days Pending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <h2>📊 All Issues Combined</h2>
+                    <span id="allCount">0 records</span>
+                </div>
+                <div class="table-container">
+                    <table id="allTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>S.No</th>
+                                <th>Client/Email</th>
+                                <th>Client Code</th>
+                                <th>Description</th>
+                                <th>Received By</th>
+                                <th>Received Date</th>
+                                <th>Assigned To</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Updated By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Critical Items Modal -->
+    <div class="modal" id="criticalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚠️ Critical Items (Pending > 5 Days)</h2>
+                <span class="close-modal" onclick="closeModal('criticalModal')">&times;</span>
+            </div>
+            <div id="criticalList" class="alert-list">
+                <!-- Critical items will be listed here -->
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn btn-primary" onclick="closeModal('criticalModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Modal -->
+    <div class="modal" id="userManagementModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👥 User Management (Admin Only)</h2>
+                <span class="close-modal" onclick="closeModal('userManagementModal')">&times;</span>
+            </div>
+            
+            <!-- Add New User Form -->
+            <div class="user-management">
+                <h3>➕ Add New User</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="newUserName" placeholder="e.g., John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="newUserEmail" placeholder="john@rathi.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Role *</label>
+                        <select id="newUserRole">
+                            <option value="User">User</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="addNewUser()" style="width: 100%; margin-bottom: 20px;">➕ Add User</button>
+            </div>
+
+            <!-- Existing Users List -->
+            <div class="user-management">
+                <h3>📋 Current Team Members</h3>
+                <div id="existingUsersList">
+                    <!-- Users will be listed here -->
+                </div>
+            </div>
+
+            <!-- Import/Export Users -->
+            <div class="user-management">
+                <h3>🔄 Bulk Operations</h3>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="exportUsers()" style="flex: 1;">📤 Export Users</button>
+                    <button class="btn btn-primary" onclick="importUsers()" style="flex: 1;">📥 Import Users</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn btn-primary" onclick="closeModal('userManagementModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Email Modal -->
+    <div class="modal" id="emailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Email Follow-up</h2>
+                <span class="close-modal" onclick="closeModal('emailModal')">&times;</span>
+            </div>
+            <form id="emailForm" onsubmit="saveEmailIssue(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email Received From *</label>
+                        <input type="email" id="emailFrom" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Client Code *</label>
+                        <input type="text" id="clientCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <input type="text" id="emailDescription" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Received By *</label>
+                        <input type="text" id="receivedBy" value="Kavita" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Received Date *</label>
+                        <input type="date" id="receivedDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Forwarded by</label>
+                        <input type="text" id="forwardedBy">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email Sent to</label>
+                        <input type="text" id="emailSentTo">
+                    </div>
+                    <div class="form-group">
+                        <label>Follow up email sent</label>
+                        <input type="text" id="followupEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="emailStatus" required>
+                            <option value="pending">Pending</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Pending from client</label>
+                        <input type="text" id="pendingFrom">
+                    </div>
+                    <div class="form-group">
+                        <label>Resolution Date</label>
+                        <input type="date" id="resolutionDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea id="emailRemarks" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Issue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Call Modal -->
+    <div class="modal" id="callModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Call Follow-up</h2>
+                <span class="close-modal" onclick="closeModal('callModal')">&times;</span>
+            </div>
+            <form id="callForm" onsubmit="saveCallIssue(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Call Received From *</label>
+                        <input type="text" id="callClientCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <input type="text" id="callDescription" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Received by *</label>
+                        <input type="text" id="callReceivedBy" value="Kavita" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Received Date *</label>
+                        <input type="date" id="callReceivedDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sent email to</label>
+                        <input type="text" id="callSentEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Follow up email sent</label>
+                        <input type="text" id="callFollowupEmail">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Today's Date</label>
+                        <input type="date" id="callToday" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <select id="callStatus" required>
+                            <option value="pending">Pending</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea id="callRemarks" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Issue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <span id="notificationMessage"></span>
+    </div>
+
+    <script>
+        // ==================== AIRTABLE CONFIGURATION ====================
+        // 🔴 REPLACE THESE WITH YOUR ACTUAL VALUES
+        const AIRTABLE_TOKEN = 'patXXXXXXXXXXXXXX';  // Your Personal Access Token
+        const AIRTABLE_BASE_ID = 'appcHHfIf16G6vJvG'; // Your Base ID
+        const EMAIL_TABLE_NAME = 'Email Follow up';    // Your exact table name
+        const CALL_TABLE_NAME = 'Call Follow up';      // Your exact table name
+
+        // ==================== INITIAL TEAM MEMBERS ====================
+        let TEAM_MEMBERS = [
+            { name: 'Kavita', email: 'kavitamallick@rathi.com', role: 'Admin' },
+            { name: 'RAHUL RAGHAVAN', email: 'rahulraghvan@rathi.com', role: 'Admin' },
+            { name: 'Neelam Agarwal', email: 'neelamagarwal@rathi.com', role: 'User' },
+            { name: 'Mohit Mehta', email: 'mohitmehta1@rathi.com', role: 'User' },
+            { name: 'Bhawana Kella', email: 'BhawanaKella@rathi.com', role: 'User' },
+            { name: 'Puran Tak', email: 'purantak@rathi.com', role: 'User' },
+            { name: 'sandeep gahlot', email: 'sandeepgahlot@rathi.com', role: 'User' },
+            { name: 'Harshita Kachhawaha', email: 'harshitakachhawaha@rathi.com', role: 'User' },
+            { name: 'Gajendra Singh', email: 'gajendrasingh@rathi.com', role: 'User' }
+        ];
+
+        // ==================== HISTORICAL EMAIL DATA ====================
+        let emailIssues = [
+            {
+                id: 1,
+                emailFrom: 'shivraj.chhabra@gmail.com',
+                clientCode: 'GDL1S144',
+                description: 'Dormant Reactivation',
+                receivedBy: 'customersupport@rathi.com; Mohd Waseem; Poonam Chadha',
+                receivedDate: '2023-09-01',
+                forwardedBy: 'Mohammd Waseem',
+                emailSentTo: 'Jyoti Dodeja jyotidodeja@rathi.com',
+                followupEmail: 'shwetaaggarwal@rathi.com',
+                days: 3,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-04',
+                remarks: 'Shweta Agarwal had a word with client and confirmed the issue is resolved. 04-09-2023 / account is activated on 04 Sep 2023',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 2,
+                emailFrom: 'dhavalthadeshwar@gmail.com',
+                clientCode: 'HNR608',
+                description: 'KRA Validation Request',
+                receivedBy: 'customersupport@rathi.com; grievance@rathi.com',
+                receivedDate: '2023-09-02',
+                forwardedBy: 'Rashika',
+                emailSentTo: 'Pawanshetty@rathi.com',
+                followupEmail: 'Pawanshetty@rathi.com',
+                days: 9,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-11',
+                remarks: 'Pawan shetty had a word with client / account will be unblocked within 5 days/ account unblocked on 12 Sep 2023',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 3,
+                emailFrom: 'anilchhabra16@hotmail.com',
+                clientCode: 'GDL1A1008',
+                description: 'Dormant Re Activation',
+                receivedBy: 'customersupport@rathi.com, mohdwaseem@rathi.com, deepakkedia@rathi.com, bhootraroop@rathi.com',
+                receivedDate: '2023-09-02',
+                forwardedBy: 'Varsha',
+                emailSentTo: 'rajatkumar@rathi.com',
+                followupEmail: 'rajatkumar@rathi.com',
+                days: 'out of india',
+                status: 'Resolved',
+                pendingFrom: 'Cant be resolved as Client is out of India, will come back within 1-2 years then submit IPV',
+                resolutionDate: '',
+                remarks: 'Mr. Rajat had a word with client / right now client is not availabe in India, he will come back after that do further process/ tried to connect with client on 08 Jan 2024 but incoming call facility not available, following up with branch',
+                updatedBy: 'RAHUL RAGHAVAN (rahulraghvan@rathi.com)'
+            },
+            {
+                id: 4,
+                emailFrom: 'GANTANAGAMADHURI@GMAIL.COM',
+                clientCode: 'GBN363G102',
+                description: 'KRA Validation Request',
+                receivedBy: 'Re: Account validation gbn363g102',
+                receivedDate: '2023-09-04',
+                forwardedBy: 'Ghanshyam',
+                emailSentTo: 'nikhilsharma1@rathi.com',
+                followupEmail: 'nikhilsharma1@rathi.com',
+                days: 1,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-05',
+                remarks: 'KRA is validated on KRA agency. Issue resolved Informed the client',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 5,
+                emailFrom: 'KIRANSABANIS@GMAIL.COM',
+                clientCode: 'GPU100K102',
+                description: 'KRA Validation Request',
+                receivedBy: 'mohdwaseem@rathi.com, deepakkedia@rathi.com, bhootraroop@rathi.com, customersupport@rathi.com',
+                receivedDate: '2023-09-04',
+                forwardedBy: 'Rashika',
+                emailSentTo: 'Punebackoffice@rathi.com',
+                followupEmail: 'Punebackoffice@rathi.com',
+                days: 0,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-04',
+                remarks: 'Account unblocked for trading',
+                updatedBy: 'Neelam Agarwal (neelamagarwal@rathi.com)'
+            },
+            {
+                id: 6,
+                emailFrom: 'ranjan_raw@yahoo.com',
+                clientCode: 'E935476',
+                description: 'Closure of Account',
+                receivedBy: 'customersupport@rathi.com/ grievance@rathi.com',
+                receivedDate: '2023-09-04',
+                forwardedBy: 'Kavita',
+                emailSentTo: 'Raised to emailportal ac closure team',
+                followupEmail: 'Gaurav Mishra',
+                days: 2,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-06',
+                remarks: 'Closure team need new ac closure form with cml /inform to client as well / Account closed & query resolved',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 7,
+                emailFrom: 'mathurankit86@gmail.com',
+                clientCode: 'JPRS3M107',
+                description: 'KRA Validation Request',
+                receivedBy: 'customersupport@rathi.com',
+                receivedDate: '2023-09-04',
+                forwardedBy: 'Varsha',
+                emailSentTo: 'pankajgoel@rathi.com',
+                followupEmail: 'pankajgoel@rathi.com',
+                days: 10,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-14',
+                remarks: 'Branch person had a conversation with client, and now his account is activated.',
+                updatedBy: 'RAHUL RAGHAVAN (rahulraghvan@rathi.com)'
+            },
+            {
+                id: 8,
+                emailFrom: 'amit_rockyxxx@rediffmail.com',
+                clientCode: 'GKO9A176',
+                description: 'Closure of Account',
+                receivedBy: 'customersupport@rathi.com',
+                receivedDate: '2023-09-18',
+                forwardedBy: 'Varsha',
+                emailSentTo: 'umangagarwal@rathi.com',
+                followupEmail: 'umangagarwal@rathi.com',
+                days: 17,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-10-05',
+                remarks: 'Account closed',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 9,
+                emailFrom: 'MANISHADAS088@GMAIL.COM',
+                clientCode: 'GKO479S114',
+                description: 'Closure of Account',
+                receivedBy: 'customersupport@rathi.com',
+                receivedDate: '2023-09-25',
+                forwardedBy: 'Varsha',
+                emailSentTo: 'channelsupporteast@rathi.com',
+                followupEmail: 'channelsupporteast@rathi.com',
+                days: 5,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-09-30',
+                remarks: 'Raised to channel support east team, franchisee person will courier today & confirm us // current status going for calling / account closed',
+                updatedBy: 'Neelam Agarwal (neelamagarwal@rathi.com)'
+            },
+            {
+                id: 10,
+                emailFrom: 'patelah68@gmail.com',
+                clientCode: 'BRCH01H12',
+                description: 'PAN/Aadhar seeded',
+                receivedBy: 'customersupport@rathi.com',
+                receivedDate: '2023-09-26',
+                forwardedBy: 'Varsha',
+                emailSentTo: 'dilip.kachhwa84@gmail.com',
+                followupEmail: 'dilip.kachhwa84@gmail.com / channelsupport@rathi.com',
+                days: 67,
+                status: 'Resolved',
+                pendingFrom: '',
+                resolutionDate: '2023-12-02',
+                remarks: 'Raised from outlook to branch person and also had a conversation with them / following up / reminder sent to franchisee / request got rejected for name change/ follow up / till date client not submitted physical req mail send / again rejected on 25 Oct called the client she is now aware so will call back tomorrow / also raised to branch / call the client and guide to online process on 27 oct 2023 / client will confirm us / not requested / client has not provided the OTP till today / ucc reactvation pending/ account activated',
+                updatedBy: 'RAHUL RAGHAVAN (rahulraghvan@rathi.com)'
+            }
+        ];
+
+        // ==================== HISTORICAL CALL DATA ====================
+        let callIssues = [
+            {
+                id: 1,
+                clientCode: 'VAPT006',
+                description: 'Client wants to activate his account but not getting support from Branch',
+                receivedBy: 'M.Waseem',
+                receivedDate: '2023-09-22',
+                sentEmailTo: 'Ajay Patel ajaypatel@rathi.com Atikahmed Saiyed atikahmedsaiyed@rathi.com',
+                followupEmail: '',
+                today: '2023-09-22',
+                days: 0,
+                status: 'Resolved',
+                remarks: 'Atik ahmed has confirmed that guidance has been done.',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 2,
+                clientCode: 'GDL3P007',
+                description: 'Closure form submitted to Delhi branch',
+                receivedBy: 'Mohit',
+                receivedDate: '2023-10-03',
+                sentEmailTo: 'jyotidodeja@rathi.com',
+                followupEmail: 'jyotidodeja@rathi.com / shwetaagarwal@rathi.com',
+                today: '2023-10-23',
+                days: 20,
+                status: "Can't be resolved till client will again submit request",
+                remarks: 'Shweta tried to call the client 3-4 times but no response from him / following up / closure req received on 07 Oct 2023/ again rejected on 12 oct 2023',
+                updatedBy: 'Neelam Agarwal (neelamagarwal@rathi.com)'
+            },
+            {
+                id: 3,
+                clientCode: 'VDRA046',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'Amit',
+                receivedDate: '2023-12-02',
+                sentEmailTo: 'hinanayar@rathi.com',
+                followupEmail: 'hinanayar@rathi.com',
+                today: '2023-12-04',
+                days: 2,
+                status: 'Resolved',
+                remarks: 'Raied to branch / buyback applied',
+                updatedBy: 'RAHUL RAGHAVAN (rahulraghvan@rathi.com)'
+            },
+            {
+                id: 4,
+                clientCode: 'JPS6P104',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'Amit',
+                receivedDate: '2023-12-02',
+                sentEmailTo: 'channelsupportraj@rathi.com',
+                followupEmail: 'channelsupport@rathi.com',
+                today: '2023-12-07',
+                days: 5,
+                status: 'Resolved',
+                remarks: 'Raied to branch / buyback applied',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 5,
+                clientCode: 'HOS1800',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'Mohit',
+                receivedDate: '2023-12-04',
+                sentEmailTo: 'ashishmehta@rathi.com',
+                followupEmail: 'ashishmehta@rathi.com',
+                today: '2023-12-05',
+                days: 1,
+                status: 'Resolved',
+                remarks: 'Raied to branch / buyback applied',
+                updatedBy: 'Neelam Agarwal (neelamagarwal@rathi.com)'
+            },
+            {
+                id: 6,
+                clientCode: 'BRCH01R06',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'Kavita',
+                receivedDate: '2023-12-04',
+                sentEmailTo: 'channelsupportguj <channelsupportguj@rathi.com>',
+                followupEmail: 'channelsupport <channelsupport@rathi.com>',
+                today: '2023-12-07',
+                days: 3,
+                status: 'Resolved from our end',
+                remarks: 'Raised to branch / multiple followups with client, BP & channel support but BP unable to process EDIS / DIS // same has been informed to client',
+                updatedBy: 'RAHUL RAGHAVAN (rahulraghvan@rathi.com)'
+            },
+            {
+                id: 7,
+                clientCode: 'DN4A21',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'Kavita',
+                receivedDate: '2023-12-04',
+                sentEmailTo: 'Nitin Sangal //Privilege//Anand Rathi// <nitinsangal@rathi.com>',
+                followupEmail: 'Nitin Sangal //Privilege//Anand Rathi// <nitinsangal@rathi.com>',
+                today: '2023-12-06',
+                days: 2,
+                status: 'Resolved',
+                remarks: 'Raised to branch / had a word with client, he do not wise to apply TCS buyback now',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            },
+            {
+                id: 8,
+                clientCode: 'PCG3M001',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'arushi',
+                receivedDate: '2023-12-06',
+                sentEmailTo: 'amitverma2@rathi.com',
+                followupEmail: 'amitverma2@rathi.com',
+                today: '2023-12-06',
+                days: 0,
+                status: 'Resolved',
+                remarks: 'Raised to branch / Had a word with Ashwini dadar branch that client is not available for do dis or edis process / same has been informed to client',
+                updatedBy: 'Neelam Agarwal (neelamagarwal@rathi.com)'
+            },
+            {
+                id: 9,
+                clientCode: 'JPVIR109',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'arushi',
+                receivedDate: '2023-12-06',
+                sentEmailTo: 'jaipurcompliance@rathi.com',
+                followupEmail: 'jaipurcompliance@rathi.com',
+                today: '2023-12-07',
+                days: 1,
+                status: 'Resolved',
+                remarks: 'Raised to branch / buyback applied',
+                updatedBy: 'RAHUL RAGHAVAN (rahulraghvan@rathi.com)'
+            },
+            {
+                id: 10,
+                clientCode: 'JPM320',
+                description: 'Wants to apply TCS buyback',
+                receivedBy: 'arushi',
+                receivedDate: '2023-12-06',
+                sentEmailTo: 'avadhmangal@rathi.com',
+                followupEmail: 'jaipurcompliance@rathi.com',
+                today: '2023-12-06',
+                days: 0,
+                status: 'Resolved',
+                remarks: 'Raised to branch / Request under process though EDIS / mail received from sushil sir',
+                updatedBy: 'Kavita (kavitamallick@rathi.com)'
+            }
+        ];
+
+        // ==================== GLOBAL VARIABLES ====================
+        let currentUser = null;
+        let currentUserEmail = null;
+        let currentUserRole = null;
+        let isConnected = false;
+        let editingId = null;
+        let editingType = null;
+
+        // ==================== AUTO USER DETECTION ====================
+        async function detectCurrentUser() {
+            // Try to get from localStorage first
+            const savedUser = localStorage.getItem('selectedUser');
+            if (savedUser) {
+                const userInfo = parseUserString(savedUser);
+                currentUser = userInfo.name;
+                currentUserEmail = userInfo.email;
+            }
+
+            // If not in localStorage, try to detect from browser
+            if (!currentUser) {
+                // Try to get from browser's preferred language (not reliable, just fallback)
+                const browserLang = navigator.language;
+                
+                // For demo purposes, check if we have any stored user data
+                const storedUsers = localStorage.getItem('teamMembers');
+                if (storedUsers) {
+                    TEAM_MEMBERS = JSON.parse(storedUsers);
+                }
+                
+                // If only one user exists, auto-select them
+                if (TEAM_MEMBERS.length === 1) {
+                    currentUser = TEAM_MEMBERS[0].name;
+                    currentUserEmail = TEAM_MEMBERS[0].email;
+                    currentUserRole = TEAM_MEMBERS[0].role;
+                } else {
+                    // Default to first user (can be changed)
+                    currentUser = TEAM_MEMBERS[0].name;
+                    currentUserEmail = TEAM_MEMBERS[0].email;
+                    currentUserRole = TEAM_MEMBERS[0].role;
+                }
+            }
+
+            // Find role
+            const teamMember = TEAM_MEMBERS.find(m => m.email === currentUserEmail || m.name === currentUser);
+            if (teamMember) {
+                currentUser = teamMember.name;
+                currentUserEmail = teamMember.email;
+                currentUserRole = teamMember.role;
+            }
+
+            updateUserDisplay();
+            
+            // Show admin controls if user is admin
+            if (currentUserRole === 'Admin') {
+                document.getElementById('adminControls').style.display = 'inline-block';
+            }
+        }
+
+        // ==================== USER MANAGEMENT FUNCTIONS ====================
+        function showUserManagement() {
+            if (currentUserRole !== 'Admin') {
+                showNotification('Only Admins can manage users', 'warning');
+                return;
+            }
+            
+            renderExistingUsers();
+            document.getElementById('userManagementModal').classList.add('active');
+        }
+
+        function renderExistingUsers() {
+            const container = document.getElementById('existingUsersList');
+            
+            container.innerHTML = TEAM_MEMBERS.map(member => `
+                <div class="user-row">
+                    <div class="user-info-small">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: ${member.role === 'Admin' ? 'var(--primary)' : 'var(--gray)'}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                            ${member.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <strong>${member.name}</strong><br>
+                            <small style="color: var(--gray);">${member.email}</small>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge ${member.role === 'Admin' ? 'badge-resolved' : 'badge-pending'}" style="margin-right: 10px;">
+                            ${member.role}
+                        </span>
+                    </div>
+                    <div class="user-actions">
+                        <button class="action-btn action-edit" onclick="editUser('${member.email}')" title="Edit">✏️</button>
+                        <button class="action-btn action-delete" onclick="deleteUser('${member.email}')" title="Delete" ${member.role === 'Admin' && member.email === 'kavitamallick@rathi.com' ? 'disabled style="opacity:0.5;"' : ''}>🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addNewUser() {
+            const name = document.getElementById('newUserName').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
+            const role = document.getElementById('newUserRole').value;
+
+            if (!name || !email) {
+                showNotification('Please fill all fields', 'warning');
+                return;
+            }
+
+            // Check if email already exists
+            if (TEAM_MEMBERS.some(m => m.email === email)) {
+                showNotification('User with this email already exists', 'warning');
+                return;
+            }
+
+            TEAM_MEMBERS.push({ name, email, role });
+            saveTeamMembers();
+            renderExistingUsers();
+            updateUserList();
+            
+            // Clear form
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserEmail').value = '';
+            document.getElementById('newUserRole').value = 'User';
+            
+            showNotification('User added successfully!');
+        }
+
+        function editUser(email) {
+            const user = TEAM_MEMBERS.find(m => m.email === email);
+            if (!user) return;
+
+            const newName = prompt('Enter new name:', user.name);
+            if (!newName) return;
+
+            const newRole = prompt('Enter new role (Admin/User):', user.role);
+            if (newRole && (newRole === 'Admin' || newRole === 'User')) {
+                user.name = newName;
+                user.role = newRole;
+                saveTeamMembers();
+                renderExistingUsers();
+                updateUserList();
+                showNotification('User updated successfully!');
+            }
+        }
+
+        function deleteUser(email) {
+            // Prevent deleting the main admin
+            if (email === 'kavitamallick@rathi.com') {
+                showNotification('Cannot delete main Admin', 'warning');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete this user?')) {
+                TEAM_MEMBERS = TEAM_MEMBERS.filter(m => m.email !== email);
+                saveTeamMembers();
+                renderExistingUsers();
+                updateUserList();
+                showNotification('User deleted successfully!');
+            }
+        }
+
+        function saveTeamMembers() {
+            localStorage.setItem('teamMembers', JSON.stringify(TEAM_MEMBERS));
+        }
+
+        function exportUsers() {
+            const dataStr = JSON.stringify(TEAM_MEMBERS, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `team_members_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Users exported successfully!');
+        }
+
+        function importUsers() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = (event) => {
+                    try {
+                        const importedUsers = JSON.parse(event.target.result);
+                        if (Array.isArray(importedUsers)) {
+                            TEAM_MEMBERS = importedUsers;
+                            saveTeamMembers();
+                            renderExistingUsers();
+                            updateUserList();
+                            showNotification('Users imported successfully!');
+                        }
+                    } catch (error) {
+                        showNotification('Invalid file format', 'error');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            // Load team members from storage
+            const storedUsers = localStorage.getItem('teamMembers');
+            if (storedUsers) {
+                TEAM_MEMBERS = JSON.parse(storedUsers);
+            }
+            
+            // Set today's date in call modal
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('callToday')) {
+                document.getElementById('callToday').value = today;
+            }
+            
+            // Set received date to today
+            if (document.getElementById('receivedDate')) {
+                document.getElementById('receivedDate').value = today;
+            }
+            
+            // Detect and set current user
+            detectCurrentUser();
+            
+            renderEmailTable();
+            renderCallTable();
+            renderAllTable();
+            updateStats();
+            updateUserList();
+            checkCriticalItems();
+            startAutoRefresh();
+            startCriticalAlertCheck();
+        }
+
+        function parseUserString(userString) {
+            // Format: "Name (email@domain.com)"
+            const match = userString.match(/(.+) \(([^)]+)\)/);
+            if (match) {
+                return { name: match[1], email: match[2] };
+            }
+            return { name: userString, email: '' };
+        }
+
+        function updateUserDisplay() {
+            document.getElementById('userName').textContent = currentUser;
+            document.getElementById('userEmail').textContent = currentUserEmail;
+            
+            // Update role display
+            const roleSpan = document.getElementById('userRole');
+            if (roleSpan) {
+                roleSpan.textContent = currentUserRole;
+                roleSpan.style.background = currentUserRole === 'Admin' ? 'var(--primary)' : 'var(--gray)';
+            }
+            
+            // Create avatar initials
+            const nameParts = currentUser.split(' ');
+            let initials = nameParts[0].charAt(0).toUpperCase();
+            if (nameParts.length > 1) {
+                initials += nameParts[1].charAt(0).toUpperCase();
+            } else {
+                initials = nameParts[0].substring(0, 2).toUpperCase();
+            }
+            document.getElementById('userAvatar').textContent = initials;
+            
+            // Update received by fields
+            const receivedByFields = document.querySelectorAll('#receivedBy, #callReceivedBy');
+            receivedByFields.forEach(field => {
+                if (field) field.value = currentUser;
+            });
+            
+            // Update user activity
+            updateUserActivity();
+        }
+
+        // ==================== CRITICAL ALERT FUNCTIONS ====================
+        function checkCriticalItems() {
+            const allIssues = [
+                ...emailIssues.map(e => ({ ...e, type: 'Email' })),
+                ...callIssues.map(c => ({ ...c, type: 'Call' }))
+            ];
+            
+            // Filter pending items with days > 5
+            const criticalItems = allIssues.filter(item => {
+                const days = parseInt(item.days);
+                return !isNaN(days) && days > 5 && item.status !== 'Resolved';
+            });
+            
+            const criticalCount = criticalItems.length;
+            document.getElementById('criticalCount').textContent = criticalCount;
+            
+            // Show/hide alert badge
+            const alertBadge = document.getElementById('pendingAlert');
+            const criticalBtn = document.getElementById('criticalBtn');
+            
+            if (criticalCount > 0) {
+                alertBadge.style.display = 'inline-block';
+                alertBadge.innerHTML = `⚠️ ${criticalCount} pending >5 days`;
+                criticalBtn.style.display = 'inline-block';
+                criticalBtn.innerHTML = `⚠️ View ${criticalCount} Critical Items`;
+                
+                // Show popup notification for new critical items
+                const lastShown = localStorage.getItem('lastCriticalAlert');
+                const now = new Date().getTime();
+                
+                if (!lastShown || (now - parseInt(lastShown)) > 3600000) { // Show once per hour
+                    showCriticalPopup(criticalItems);
+                    localStorage.setItem('lastCriticalAlert', now.toString());
+                }
+            } else {
+                alertBadge.style.display = 'none';
+                criticalBtn.style.display = 'none';
+            }
+            
+            return criticalItems;
+        }
+
+        function showCriticalPopup(criticalItems) {
+            // Create a non-intrusive popup notification
+            const message = `${criticalItems.length} item(s) pending for more than 5 days. Click the alert badge to view.`;
+            showNotification(message, 'danger');
+        }
+
+        function showPendingAlerts() {
+            const criticalItems = checkCriticalItems();
+            
+            if (criticalItems.length === 0) {
+                showNotification('No critical items found!', 'success');
+                return;
+            }
+            
+            const criticalList = document.getElementById('criticalList');
+            criticalList.innerHTML = criticalItems.map(item => {
+                const clientInfo = item.emailFrom || item.clientCode || 'N/A';
+                const days = item.days;
+                const type = item.type || 'Issue';
+                
+                return `
+                    <div class="alert-item">
+                        <strong>${type}</strong>
+                        <div class="alert-details">
+                            <div><strong>Client:</strong> ${escapeHtml(clientInfo)}</div>
+                            <div><strong>Description:</strong> ${escapeHtml(item.description || '')}</div>
+                            <div><strong>Received:</strong> ${item.receivedDate || ''}</div>
+                        </div>
+                        <span class="alert-days">${days} days</span>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('criticalModal').classList.add('active');
+        }
+
+        function isCritical(item) {
+            if (item.status === 'Resolved') return false;
+            const days = parseInt(item.days);
+            return !isNaN(days) && days > 5;
+        }
+
+        function getRowClass(item) {
+            return isCritical(item) ? 'alert-row' : '';
+        }
+
+        function startCriticalAlertCheck() {
+            // Check every 5 minutes
+            setInterval(() => {
+                checkCriticalItems();
+            }, 300000); // 5 minutes
+        }
+
+        // ==================== USER PRESENCE FUNCTIONS ====================
+        function updateUserList() {
+            const userList = document.getElementById('userList');
+            const onlineCount = document.getElementById('onlineCount');
+            
+            const onlineStatus = JSON.parse(localStorage.getItem('onlineUsers') || '{}');
+            let online = 0;
+            
+            userList.innerHTML = TEAM_MEMBERS.map(member => {
+                const isOnline = onlineStatus[member.name]?.online || false;
+                const isCurrent = member.name === currentUser;
+                if (isOnline) online++;
+                
+                // Create avatar initials
+                const nameParts = member.name.split(' ');
+                let initials = nameParts[0].charAt(0).toUpperCase();
+                if (nameParts.length > 1) {
+                    initials += nameParts[1].charAt(0).toUpperCase();
+                } else {
+                    initials = nameParts[0].substring(0, 2).toUpperCase();
+                }
+                
+                return `
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 15px; background: white; border-radius: 40px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); ${isCurrent ? 'border: 2px solid var(--primary);' : ''}">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: ${member.role === 'Admin' ? 'var(--primary)' : (isOnline ? 'var(--success)' : '#e2e8f0')}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                            ${initials}
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.95rem;">
+                                ${member.name} ${isCurrent ? '(You)' : ''}
+                                ${member.role === 'Admin' ? '<span style="background: var(--primary); color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.7rem; margin-left: 5px;">Admin</span>' : ''}
+                            </div>
+                            <div style="display: flex; gap: 10px; font-size: 0.75rem; color: var(--gray);">
+                                <span>${member.email}</span>
+                                ${isOnline ? '<span style="color: var(--success);">● Online</span>' : '<span style="color: var(--gray);">● Offline</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            onlineCount.textContent = `(${online} online)`;
+        }
+
+        function updateUserActivity() {
+            const onlineUsers = JSON.parse(localStorage.getItem('onlineUsers') || '{}');
+            onlineUsers[currentUser] = {
+                name: currentUser,
+                email: currentUserEmail,
+                role: currentUserRole,
+                lastSeen: new Date().toISOString(),
+                online: true
+            };
+            localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+            updateUserList();
+        }
+
+        // Auto-mark users offline after 5 minutes
+        setInterval(() => {
+            const onlineUsers = JSON.parse(localStorage.getItem('onlineUsers') || '{}');
+            const now = new Date();
+            let changed = false;
+            
+            Object.keys(onlineUsers).forEach(user => {
+                const lastSeen = new Date(onlineUsers[user].lastSeen);
+                const minutesSinceLastSeen = (now - lastSeen) / (1000 * 60);
+                
+                if (minutesSinceLastSeen > 5) {
+                    onlineUsers[user].online = false;
+                    changed = true;
+                }
+            });
+            
+            if (changed) {
+                localStorage.setItem('onlineUsers', JSON.stringify(onlineUsers));
+                updateUserList();
+            }
+        }, 60000);
+
+        // ==================== AIRTABLE FUNCTIONS ====================
+        async function connectToAirtable() {
+            showLoading(true);
+            
+            try {
+                const testUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(EMAIL_TABLE_NAME)}?maxRecords=1`;
+                
+                const response = await fetch(testUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                isConnected = true;
+                document.getElementById('connectionStatus').className = 'connection-status connected';
+                document.getElementById('connectionStatus').innerHTML = '🟢 Connected to Airtable';
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('loadBtn').disabled = false;
+                document.getElementById('saveBtn').disabled = false;
+                
+                showNotification('✅ Successfully connected to Airtable!');
+                
+            } catch (error) {
+                console.error('Connection error:', error);
+                showNotification('❌ Connection failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadFromAirtable() {
+            if (!isConnected) {
+                showNotification('Please connect to Airtable first');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                await loadEmailFromAirtable();
+                await loadCallFromAirtable();
+                renderEmailTable();
+                renderCallTable();
+                renderAllTable();
+                updateStats();
+                checkCriticalItems();
+                showNotification('✅ Data loaded successfully!');
+                
+            } catch (error) {
+                console.error('Load error:', error);
+                showNotification('❌ Error loading data: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadEmailFromAirtable() {
+            let allRecords = [];
+            let offset = null;
+            
+            do {
+                let url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(EMAIL_TABLE_NAME)}?pageSize=100`;
+                if (offset) url += `&offset=${offset}`;
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                allRecords = allRecords.concat(data.records);
+                offset = data.offset;
+                
+            } while (offset);
+            
+            // Merge with existing local data
+            const airtableIds = new Set(allRecords.map(r => r.id));
+            emailIssues = [
+                ...allRecords.map(record => ({
+                    id: record.id,
+                    emailFrom: record.fields['Email Received From'] || '',
+                    clientCode: record.fields['Client Code'] || '',
+                    description: record.fields['Description'] || '',
+                    receivedBy: record.fields['Received By'] || '',
+                    receivedDate: record.fields['Email Received Date'] || '',
+                    forwardedBy: record.fields['Forwarded email by'] || '',
+                    emailSentTo: record.fields['Email Sent to'] || '',
+                    followupEmail: record.fields['Follow up email sent'] || '',
+                    days: record.fields['Days'] || 0,
+                    status: record.fields['Resolved/Pending'] || 'pending',
+                    pendingFrom: record.fields['Pending from client'] || '',
+                    resolutionDate: record.fields['Resolution Date'] || '',
+                    remarks: record.fields['Remarks'] || '',
+                    updatedBy: record.fields['Updated By'] || ''
+                })),
+                ...emailIssues.filter(local => !airtableIds.has(local.id) && local.id.toString().startsWith('temp_'))
+            ];
+        }
+
+        async function loadCallFromAirtable() {
+            let allRecords = [];
+            let offset = null;
+            
+            do {
+                let url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(CALL_TABLE_NAME)}?pageSize=100`;
+                if (offset) url += `&offset=${offset}`;
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                allRecords = allRecords.concat(data.records);
+                offset = data.offset;
+                
+            } while (offset);
+            
+            // Merge with existing local data
+            const airtableIds = new Set(allRecords.map(r => r.id));
+            callIssues = [
+                ...allRecords.map(record => ({
+                    id: record.id,
+                    clientCode: record.fields['Call Received From'] || '',
+                    description: record.fields['Description'] || '',
+                    receivedBy: record.fields['Call Received by'] || '',
+                    receivedDate: record.fields['Call Received Date'] || '',
+                    sentEmailTo: record.fields['Sent email to'] || '',
+                    followupEmail: record.fields['Follow up email sent'] || '',
+                    today: record.fields['Today'] || '',
+                    days: record.fields['Days'] || 0,
+                    status: record.fields['Resolved/Pending'] || 'pending',
+                    remarks: record.fields['Remarks'] || '',
+                    updatedBy: record.fields['Updated By'] || ''
+                })),
+                ...callIssues.filter(local => !airtableIds.has(local.id) && local.id.toString().startsWith('temp_'))
+            ];
+        }
+
+        async function saveToAirtable() {
+            if (!isConnected) {
+                showNotification('Please connect to Airtable first');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                await saveEmailToAirtable();
+                await saveCallToAirtable();
+                showNotification('✅ All changes saved to Airtable!');
+                
+            } catch (error) {
+                console.error('Save error:', error);
+                showNotification('❌ Error saving data: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function saveEmailToAirtable() {
+            for (const issue of emailIssues) {
+                // Skip if it's historical data with no Airtable ID (we keep it locally)
+                if (!issue.id.toString().startsWith('temp_') && typeof issue.id === 'number') {
+                    continue;
+                }
+                
+                const fields = {
+                    'Email Received From': issue.emailFrom,
+                    'Client Code': issue.clientCode,
+                    'Description': issue.description,
+                    'Received By': issue.receivedBy,
+                    'Email Received Date': issue.receivedDate,
+                    'Forwarded email by': issue.forwardedBy,
+                    'Email Sent to': issue.emailSentTo,
+                    'Follow up email sent': issue.followupEmail,
+                    'Days': parseInt(issue.days) || 0,
+                    'Resolved/Pending': issue.status,
+                    'Pending from client': issue.pendingFrom,
+                    'Resolution Date': issue.resolutionDate,
+                    'Remarks': issue.remarks,
+                    'Updated By': currentUser + ' (' + currentUserEmail + ')'
+                };
+                
+                if (issue.id && !issue.id.toString().startsWith('temp_')) {
+                    const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(EMAIL_TABLE_NAME)}/${issue.id}`;
+                    
+                    await fetch(url, {
+                        method: 'PATCH',
+                        headers: {
+                            'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ fields })
+                    });
+                } else if (issue.id.toString().startsWith('temp_')) {
+                    const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(EMAIL_TABLE_NAME)}`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ fields })
+                    });
+                    
+                    const data = await response.json();
+                    issue.id = data.id;
+                }
+            }
+        }
+
+        async function saveCallToAirtable() {
+            for (const issue of callIssues) {
+                // Skip if it's historical data with no Airtable ID (we keep it locally)
+                if (!issue.id.toString().startsWith('temp_') && typeof issue.id === 'number') {
+                    continue;
+                }
+                
+                const fields = {
+                    'Call Received From': issue.clientCode,
+                    'Description': issue.description,
+                    'Call Received by': issue.receivedBy,
+                    'Call Received Date': issue.receivedDate,
+                    'Sent email to': issue.sentEmailTo,
+                    'Follow up email sent': issue.followupEmail,
+                    'Today': issue.today,
+                    'Days': parseInt(issue.days) || 0,
+                    'Resolved/Pending': issue.status,
+                    'Remarks': issue.remarks,
+                    'Updated By': currentUser + ' (' + currentUserEmail + ')'
+                };
+                
+                if (issue.id && !issue.id.toString().startsWith('temp_')) {
+                    const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(CALL_TABLE_NAME)}/${issue.id}`;
+                    
+                    await fetch(url, {
+                        method: 'PATCH',
+                        headers: {
+                            'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ fields })
+                    });
+                } else if (issue.id.toString().startsWith('temp_')) {
+                    const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(CALL_TABLE_NAME)}`;
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${AIRTABLE_TOKEN}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ fields })
+                    });
+                    
+                    const data = await response.json();
+                    issue.id = data.id;
+                }
+            }
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderEmailTable() {
+            const tbody = document.getElementById('emailTableBody');
+            
+            if (emailIssues.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="16" style="text-align: center;">No email records found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = emailIssues.map((issue, index) => {
+                const rowClass = getRowClass(issue);
+                return `
+                    <tr class="${rowClass}">
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(issue.emailFrom)}</td>
+                        <td>${escapeHtml(issue.clientCode)}</td>
+                        <td>${escapeHtml(issue.description)}</td>
+                        <td>${escapeHtml(issue.receivedBy)}</td>
+                        <td>${issue.receivedDate}</td>
+                        <td>${escapeHtml(issue.forwardedBy)}</td>
+                        <td>${escapeHtml(issue.emailSentTo)}</td>
+                        <td>${escapeHtml(issue.followupEmail)}</td>
+                        <td>${issue.days}</td>
+                        <td><span class="badge ${issue.status === 'Resolved' ? 'badge-resolved' : 'badge-pending'}">${issue.status}</span></td>
+                        <td>${escapeHtml(issue.pendingFrom)}</td>
+                        <td>${issue.resolutionDate || ''}</td>
+                        <td>${escapeHtml(issue.remarks || '').substring(0, 50)}${issue.remarks && issue.remarks.length > 50 ? '...' : ''}</td>
+                        <td>${escapeHtml(issue.updatedBy || '')}</td>
+                        <td>
+                            <button class="action-btn action-edit" onclick="editEmail('${issue.id}')">✏️</button>
+                            ${currentUserRole === 'Admin' ? `<button class="action-btn action-delete" onclick="deleteEmail('${issue.id}')">🗑️</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('emailCount').textContent = emailIssues.length + ' records';
+        }
+
+        function renderCallTable() {
+            const tbody = document.getElementById('callTableBody');
+            
+            if (callIssues.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align: center;">No call records found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = callIssues.map((issue, index) => {
+                const rowClass = getRowClass(issue);
+                return `
+                    <tr class="${rowClass}">
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(issue.clientCode)}</td>
+                        <td>${escapeHtml(issue.description)}</td>
+                        <td>${escapeHtml(issue.receivedBy)}</td>
+                        <td>${issue.receivedDate}</td>
+                        <td>${escapeHtml(issue.sentEmailTo)}</td>
+                        <td>${escapeHtml(issue.followupEmail)}</td>
+                        <td>${issue.today}</td>
+                        <td>${issue.days}</td>
+                        <td><span class="badge ${issue.status === 'Resolved' ? 'badge-resolved' : 'badge-pending'}">${issue.status}</span></td>
+                        <td>${escapeHtml(issue.remarks || '').substring(0, 50)}${issue.remarks && issue.remarks.length > 50 ? '...' : ''}</td>
+                        <td>${escapeHtml(issue.updatedBy || '')}</td>
+                        <td>
+                            <button class="action-btn action-edit" onclick="editCall('${issue.id}')">✏️</button>
+                            ${currentUserRole === 'Admin' ? `<button class="action-btn action-delete" onclick="deleteCall('${issue.id}')">🗑️</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('callCount').textContent = callIssues.length + ' records';
+        }
+
+        function renderAllTable() {
+            const tbody = document.getElementById('allTableBody');
+            
+            const allIssues = [
+                ...emailIssues.map(e => ({ ...e, type: 'Email' })),
+                ...callIssues.map(c => ({ ...c, type: 'Call' }))
+            ];
+            
+            tbody.innerHTML = allIssues.map((issue, index) => {
+                const rowClass = getRowClass(issue);
+                return `
+                    <tr class="${rowClass}">
+                        <td><span class="badge ${issue.type === 'Email' ? 'badge-resolved' : 'badge-pending'}">${issue.type}</span></td>
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(issue.emailFrom || issue.clientCode)}</td>
+                        <td>${escapeHtml(issue.clientCode || '')}</td>
+                        <td>${escapeHtml(issue.description)}</td>
+                        <td>${escapeHtml(issue.receivedBy || '')}</td>
+                        <td>${issue.receivedDate || ''}</td>
+                        <td>${escapeHtml(issue.emailSentTo || issue.sentEmailTo || '')}</td>
+                        <td>${issue.days || 0}</td>
+                        <td><span class="badge ${issue.status === 'Resolved' ? 'badge-resolved' : 'badge-pending'}">${issue.status}</span></td>
+                        <td>${escapeHtml(issue.remarks || '').substring(0, 50)}</td>
+                        <td>${escapeHtml(issue.updatedBy || '')}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('allCount').textContent = allIssues.length + ' records';
+        }
+
+        // ==================== FILTER FUNCTIONS ====================
+        function filterEmailTable() {
+            const search = document.getElementById('emailSearch').value.toLowerCase();
+            const status = document.getElementById('emailStatusFilter').value;
+            const critical = document.getElementById('emailCriticalFilter').value;
+            
+            const filtered = emailIssues.filter(issue => {
+                const matchesSearch = search === '' || 
+                    issue.emailFrom.toLowerCase().includes(search) ||
+                    issue.clientCode.toLowerCase().includes(search) ||
+                    (issue.description && issue.description.toLowerCase().includes(search));
+                
+                const matchesStatus = status === 'all' || 
+                    (status === 'pending' ? issue.status !== 'Resolved' : issue.status === status);
+                
+                const matchesCritical = critical === 'all' || (critical === 'critical' && isCritical(issue));
+                
+                return matchesSearch && matchesStatus && matchesCritical;
+            });
+            
+            const tbody = document.getElementById('emailTableBody');
+            tbody.innerHTML = filtered.map((issue, index) => {
+                const rowClass = getRowClass(issue);
+                return `
+                    <tr class="${rowClass}">
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(issue.emailFrom)}</td>
+                        <td>${escapeHtml(issue.clientCode)}</td>
+                        <td>${escapeHtml(issue.description)}</td>
+                        <td>${escapeHtml(issue.receivedBy)}</td>
+                        <td>${issue.receivedDate}</td>
+                        <td>${escapeHtml(issue.forwardedBy)}</td>
+                        <td>${escapeHtml(issue.emailSentTo)}</td>
+                        <td>${escapeHtml(issue.followupEmail)}</td>
+                        <td>${issue.days}</td>
+                        <td><span class="badge ${issue.status === 'Resolved' ? 'badge-resolved' : 'badge-pending'}">${issue.status}</span></td>
+                        <td>${escapeHtml(issue.pendingFrom)}</td>
+                        <td>${issue.resolutionDate || ''}</td>
+                        <td>${escapeHtml(issue.remarks || '').substring(0, 50)}</td>
+                        <td>${escapeHtml(issue.updatedBy || '')}</td>
+                        <td>
+                            <button class="action-btn action-edit" onclick="editEmail('${issue.id}')">✏️</button>
+                            ${currentUserRole === 'Admin' ? `<button class="action-btn action-delete" onclick="deleteEmail('${issue.id}')">🗑️</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterCallTable() {
+            const search = document.getElementById('callSearch').value.toLowerCase();
+            const status = document.getElementById('callStatusFilter').value;
+            const critical = document.getElementById('callCriticalFilter').value;
+            
+            const filtered = callIssues.filter(issue => {
+                const matchesSearch = search === '' || 
+                    issue.clientCode.toLowerCase().includes(search) ||
+                    (issue.description && issue.description.toLowerCase().includes(search));
+                
+                const matchesStatus = status === 'all' || 
+                    (status === 'pending' ? issue.status !== 'Resolved' : issue.status === status);
+                
+                const matchesCritical = critical === 'all' || (critical === 'critical' && isCritical(issue));
+                
+                return matchesSearch && matchesStatus && matchesCritical;
+            });
+            
+            const tbody = document.getElementById('callTableBody');
+            tbody.innerHTML = filtered.map((issue, index) => {
+                const rowClass = getRowClass(issue);
+                return `
+                    <tr class="${rowClass}">
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(issue.clientCode)}</td>
+                        <td>${escapeHtml(issue.description)}</td>
+                        <td>${escapeHtml(issue.receivedBy)}</td>
+                        <td>${issue.receivedDate}</td>
+                        <td>${escapeHtml(issue.sentEmailTo)}</td>
+                        <td>${escapeHtml(issue.followupEmail)}</td>
+                        <td>${issue.today}</td>
+                        <td>${issue.days}</td>
+                        <td><span class="badge ${issue.status === 'Resolved' ? 'badge-resolved' : 'badge-pending'}">${issue.status}</span></td>
+                        <td>${escapeHtml(issue.remarks || '').substring(0, 50)}</td>
+                        <td>${escapeHtml(issue.updatedBy || '')}</td>
+                        <td>
+                            <button class="action-btn action-edit" onclick="editCall('${issue.id}')">✏️</button>
+                            ${currentUserRole === 'Admin' ? `<button class="action-btn action-delete" onclick="deleteCall('${issue.id}')">🗑️</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterAllTable() {
+            const search = document.getElementById('allSearch').value.toLowerCase();
+            const type = document.getElementById('allTypeFilter').value;
+            const critical = document.getElementById('allCriticalFilter').value;
+            
+            let allIssues = [
+                ...emailIssues.map(e => ({ ...e, type: 'Email' })),
+                ...callIssues.map(c => ({ ...c, type: 'Call' }))
+            ];
+            
+            const filtered = allIssues.filter(issue => {
+                const matchesSearch = search === '' || 
+                    (issue.emailFrom && issue.emailFrom.toLowerCase().includes(search)) ||
+                    (issue.clientCode && issue.clientCode.toLowerCase().includes(search)) ||
+                    (issue.description && issue.description.toLowerCase().includes(search));
+                
+                const matchesType = type === 'all' || issue.type === type;
+                const matchesCritical = critical === 'all' || (critical === 'critical' && isCritical(issue));
+                
+                return matchesSearch && matchesType && matchesCritical;
+            });
+            
+            const tbody = document.getElementById('allTableBody');
+            tbody.innerHTML = filtered.map((issue, index) => {
+                const rowClass = getRowClass(issue);
+                return `
+                    <tr class="${rowClass}">
+                        <td><span class="badge ${issue.type === 'Email' ? 'badge-resolved' : 'badge-pending'}">${issue.type}</span></td>
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(issue.emailFrom || issue.clientCode)}</td>
+                        <td>${escapeHtml(issue.clientCode || '')}</td>
+                        <td>${escapeHtml(issue.description)}</td>
+                        <td>${escapeHtml(issue.receivedBy || '')}</td>
+                        <td>${issue.receivedDate || ''}</td>
+                        <td>${escapeHtml(issue.emailSentTo || issue.sentEmailTo || '')}</td>
+                        <td>${issue.days || 0}</td>
+                        <td><span class="badge ${issue.status === 'Resolved' ? 'badge-resolved' : 'badge-pending'}">${issue.status}</span></td>
+                        <td>${escapeHtml(issue.remarks || '').substring(0, 50)}</td>
+                        <td>${escapeHtml(issue.updatedBy || '')}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== CRUD OPERATIONS ====================
+        function addEmailRecord() {
+            const today = new Date().toISOString().split('T')[0];
+            const newIssue = {
+                id: 'temp_' + Date.now(),
+                emailFrom: '',
+                clientCode: '',
+                description: '',
+                receivedBy: currentUser,
+                receivedDate: today,
+                forwardedBy: '',
+                emailSentTo: '',
+                followupEmail: '',
+                days: 0,
+                status: 'pending',
+                pendingFrom: '',
+                resolutionDate: '',
+                remarks: '',
+                updatedBy: currentUser + ' (' + currentUserEmail + ')'
+            };
+            
+            emailIssues.push(newIssue);
+            renderEmailTable();
+            showNotification('New email record added. Click Save to store in Airtable.');
+        }
+
+        function addCallRecord() {
+            const today = new Date().toISOString().split('T')[0];
+            const newIssue = {
+                id: 'temp_' + Date.now(),
+                clientCode: '',
+                description: '',
+                receivedBy: currentUser,
+                receivedDate: today,
+                sentEmailTo: '',
+                followupEmail: '',
+                today: today,
+                days: 0,
+                status: 'pending',
+                remarks: '',
+                updatedBy: currentUser + ' (' + currentUserEmail + ')'
+            };
+            
+            callIssues.push(newIssue);
+            renderCallTable();
+            showNotification('New call record added. Click Save to store in Airtable.');
+        }
+
+        function editEmail(id) {
+            const issue = emailIssues.find(i => i.id === id);
+            if (!issue) return;
+            
+            // Simple prompt for demo - in production use modal
+            const newRemarks = prompt('Edit remarks:', issue.remarks);
+            if (newRemarks !== null) {
+                issue.remarks = newRemarks;
+                issue.updatedBy = currentUser + ' (' + currentUserEmail + ')';
+                renderEmailTable();
+                checkCriticalItems();
+                showNotification('Record updated');
+            }
+        }
+
+        function editCall(id) {
+            const issue = callIssues.find(i => i.id === id);
+            if (!issue) return;
+            
+            const newRemarks = prompt('Edit remarks:', issue.remarks);
+            if (newRemarks !== null) {
+                issue.remarks = newRemarks;
+                issue.updatedBy = currentUser + ' (' + currentUserEmail + ')';
+                renderCallTable();
+                checkCriticalItems();
+                showNotification('Record updated');
+            }
+        }
+
+        function deleteEmail(id) {
+            if (currentUserRole !== 'Admin') {
+                showNotification('Only Admins can delete records');
+                return;
+            }
+            
+            if (confirm('Delete this record?')) {
+                emailIssues = emailIssues.filter(i => i.id !== id);
+                renderEmailTable();
+                checkCriticalItems();
+                showNotification('Record deleted');
+            }
+        }
+
+        function deleteCall(id) {
+            if (currentUserRole !== 'Admin') {
+                showNotification('Only Admins can delete records');
+                return;
+            }
+            
+            if (confirm('Delete this record?')) {
+                callIssues = callIssues.filter(i => i.id !== id);
+                renderCallTable();
+                checkCriticalItems();
+                showNotification('Record deleted');
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const messageEl = document.getElementById('notificationMessage');
+            
+            messageEl.textContent = message;
+            notification.style.borderLeftColor = type === 'success' ? 'var(--success)' : (type === 'warning' ? 'var(--warning)' : 'var(--danger)');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function syncNow() {
+            updateUserList();
+            showNotification('User list synced');
+        }
+
+        function startAutoRefresh() {
+            setInterval(() => {
+                updateUserList();
+                checkCriticalItems();
+            }, 30000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function saveEmailIssue(event) {
+            event.preventDefault();
+            closeModal('emailModal');
+            showNotification('Email issue saved');
+        }
+
+        function saveCallIssue(event) {
+            event.preventDefault();
+            closeModal('callModal');
+            showNotification('Call issue saved');
+        }
+
+        function updateStats() {
+            document.getElementById('totalEmails').textContent = emailIssues.length;
+            document.getElementById('totalCalls').textContent = callIssues.length;
+            
+            const pending = [...emailIssues, ...callIssues].filter(i => i.status !== 'Resolved').length;
+            const resolved = [...emailIssues, ...callIssues].filter(i => i.status === 'Resolved').length;
+            
+            document.getElementById('pendingIssues').textContent = pending;
+            document.getElementById('resolvedIssues').textContent = resolved;
+            
+            let totalDays = 0;
+            let count = 0;
+            [...emailIssues, ...callIssues].forEach(i => {
+                const days = parseInt(i.days);
+                if (!isNaN(days)) {
+                    totalDays += days;
+                    count++;
+                }
+            });
+            const avgDays = count > 0 ? Math.round(totalDays / count) : 0;
+            document.getElementById('avgDays').textContent = avgDays;
+        }
+
+        function exportToExcel() {
+            let csv = 'Type,S.No,Client/Email,Client Code,Description,Received By,Received Date,Assigned To,Days,Status,Remarks,Updated By\n';
+            
+            const allIssues = [
+                ...emailIssues.map(e => ({ ...e, type: 'Email' })),
+                ...callIssues.map(c => ({ ...c, type: 'Call' }))
+            ];
+            
+            allIssues.forEach((item, index) => {
+                csv += `"${item.type}",${index + 1},"${item.emailFrom || item.clientCode}","${item.clientCode || ''}","${(item.description || '').replace(/"/g, '""')}","${item.receivedBy || ''}","${item.receivedDate || ''}","${item.emailSentTo || item.sentEmailTo || ''}",${item.days || 0},"${item.status}","${(item.remarks || '').replace(/"/g, '""')}","${item.updatedBy || ''}"\n`;
+            });
+            
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `branch_tracker_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully!');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Track user activity
+        document.addEventListener('click', updateUserActivity);
+        document.addEventListener('keypress', updateUserActivity);
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
